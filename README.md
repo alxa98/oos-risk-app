@@ -6,7 +6,8 @@ A web app that ranks roadside inspections by their chance of ending with an **ou
 
 | File | Purpose |
 |---|---|
-| `deployment_pipeline.ipynb` | Runs on the laptop. Builds everything in `assets/` from `clean_data_final.parquet` and the final model, checks the app against the training features, and replays Apr–Aug 2026 month by month for monitoring |
+| `refresh_pipeline.ipynb` | **Use this for new data.** One notebook from the new FMCSA CSV to new `assets/`: clean → split → carrier history → snapshot → checks → monitoring. `MODE = "refresh"` (monthly) or `"retrain"` |
+| `deployment_pipeline.ipynb` | First build only (already done): made `assets/` from the project's `clean_data_final.parquet` and `final_lightgbm.joblib` |
 | `app.py` | The Streamlit app (4 pages: check one vehicle, rank a list, model monitoring, about the model) |
 | `oos_core.py` | Shared feature and scoring code, used by both the app and the pipeline, so they always match |
 | `assets/` | Made by the pipeline: the two models, carrier and county records, cut-offs, monitoring table |
@@ -43,23 +44,26 @@ The large data file (`clean_data_final.parquet`, ~900 MB) **stays on the laptop*
 To run it locally instead: `pip install streamlit` then `streamlit run app.py` in this folder.
 
 ## Monthly refresh (automated data workflow)
-1. Download the new month of FMCSA inspection data and add it to the raw file.
-2. Run the cleaning notebook → `carrier_history_final.ipynb` → `deployment_pipeline.ipynb`.
-3. Upload the new `assets/` files to GitHub (same names replace the old ones). Streamlit Cloud redeploys by itself.
+1. Download the newest FMCSA vehicle inspection CSV (the full file, all months) into `C:/fmcsa_work/`.
+2. Open `refresh_pipeline.ipynb` from inside `oos_deployment`, set `CSV` to the new file, keep `MODE = "refresh"`, and Run All (about 15 minutes).
+   * It writes everything into a new folder `C:/fmcsa_work/run_<date>/`; earlier files are never overwritten.
+   * Step 4 compares with the previous `clean_data_final.parquet`; step 6 must print **PASS**; step 7 lists any alerts.
+   * Old `assets/` are copied to `assets_backup_<date>/` before the new ones are written.
+3. Upload the new `assets/` files and `sample_list.csv` to GitHub (same names replace the old ones). Streamlit Cloud redeploys by itself.
 
-Each run rebuilds carrier and county records up to the newest date and adds the new month to the monitoring page.
+This one notebook replaces the earlier chain *DQ cell 2 → data_preparation → model_ready_dataset → rename → carrier_history_final → deployment_pipeline*, using the same rules (tested to give identical results). The rare-state list is frozen (AS, MP, VI → OTHER) and the split dates stay fixed, so the model always sees the same categories. Newer months are labelled `excluded`: they feed carrier history and appear as new months on the monitoring page.
 
 ## Monitoring and retraining plan
 * **Tracked every month:** OOS rate, ROC-AUC, PR-AUC, share flagged by the fixed top-20% cut-off, share of OOS caught, and score drift (PSI against the first month).
 * **Alerts:** ROC-AUC more than 0.03 below the model's first month (0.78 for the full model); PSI above 0.2; OOS rate more than 3 points from the first month.
-* **Retrain** (re-run `modeling_and_evaluation_final.ipynb` with the newest months as validation and test) when ROC-AUC stays more than 0.03 below its first month for two months in a row, PSI is above 0.2, or every six months at the latest.
-* **Replace the model only if** the new one scores better on the newest held-out months.
+* **Retrain** when ROC-AUC stays more than 0.03 below its first month for two months in a row, PSI is above 0.2, or every six months at the latest: in `refresh_pipeline.ipynb` set `MODE = "retrain"`, move `PERIODS` forward (e.g. train Oct 2023–Jun 2026, validation Jul–Aug 2026, test Sep–Nov 2026) and Run All (about 45 minutes). It trains both models with the final settings (no re-tuning or model comparison).
+* **Replace the model only if** the new one scores higher on the new test period; otherwise the notebook stops and changes nothing.
 
 ## Assumptions and limits
 * Carrier and county records stop at the latest data date; the last-90 and last-365-day counts are as of that date.
 * Unknown USDOT numbers are scored like new carriers; unknown counties use the state's record.
 * Scores rank inspections; they are not probabilities (class weights inflate them). The app shows tiers and percentiles.
-* Tier cut-offs come from the first test month (Apr 2026). The OOS rate shown for each tier is what was observed that month.
+* Tier cut-offs come from the first test month (Apr 2026, or the first month of the new test period after a retrain). The OOS rate shown for each tier is what was observed that month.
 * OOS is an inspection outcome, not crash risk, and reflects past enforcement choices. The app supports the inspector's decision; it does not make it.
 
 ## Troubleshooting
