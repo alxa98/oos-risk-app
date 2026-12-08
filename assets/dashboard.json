@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "file": "insp_000.parquet",
+   "min_dot": 1,
+   "max_dot": 1064316
+  },
+  {
+   "file": "insp_001.parquet",
+   "min_dot": 1064320,
+   "max_dot": 2941628
+  },
+  {
+   "file": "insp_002.parquet",
+   "min_dot": 2941633,
+   "max_dot": 9999699
+  }
+ ],
+ "has_names": true,
+ "national": {
+  "inspections": 8291886,
+  "oos_rate": 0.18866323053645456,
+  "veh_rate": 0.22970563959435314,
+  "drv_rate": 0.05789071003671998,
+  "hz_rate": 0.02579750103172443,
+  "first_date": "2023-11-30",
+  "last_date": "2026-11-28",
+  "carriers": 658750
+ },
+ "built": "2026-12-07 20:35"
+}
