@@ -8,7 +8,10 @@ A web app that ranks roadside inspections by their chance of ending with an **ou
 |---|---|
 | `refresh_pipeline.ipynb` | **Use this for new data.** One notebook from the new FMCSA CSV to new `assets/`: clean → split → carrier history → snapshot → checks → monitoring. `MODE = "refresh"` (monthly) or `"retrain"` |
 | `deployment_pipeline.ipynb` | First build only (already done): made `assets/` from the project's `clean_data_final.parquet` and `final_lightgbm.joblib` |
-| `app.py` | The Streamlit app (4 pages: check one vehicle, rank a list, model monitoring, about the model) |
+| `app.py` | The Streamlit app (5 pages: check one vehicle, carrier dashboard, rank a list, model monitoring, about the model) |
+| `carrier_dashboard.py` | The Carrier dashboard page: search a carrier by USDOT or name, its history, national comparison, leaderboards |
+| `dashboard_assets.py` | Builds the dashboard files in `assets/` (used by `build_dashboard_assets.ipynb` and `refresh_pipeline.ipynb`) |
+| `build_dashboard_assets.ipynb` | One-time build of the dashboard files from the latest run (about 5 minutes) |
 | `oos_core.py` | Shared feature and scoring code, used by both the app and the pipeline, so they always match |
 | `assets/` | Made by the pipeline: the two models, carrier and county records, cut-offs, monitoring table |
 | `sample_list.csv` | Example input for the "Rank a list" page |
@@ -17,6 +20,13 @@ A web app that ranks roadside inspections by their chance of ending with an **ou
 | `USER_GUIDE.md` | One-page guide for inspectors |
 
 The large data file (`clean_data_final.parquet`, ~900 MB) **stays on the laptop**. The app only needs the small summaries in `assets/`.
+
+## Carrier dashboard
+Search a carrier by **USDOT number or name** (or click a carrier in the leaderboards) to see:
+its current risk tier, inspections and OOS rates vs the national average, a monthly (or quarterly) trend, OOS rate by inspection level,
+a map of where it was inspected, how it compares with carriers of similar size, OOS by type, and a downloadable inspection log.
+Filters: date range, state and inspection level. Without a search the page shows the national trend, an OOS-rate map by state and two leaderboards.
+The inspection records are stored compactly in `assets/insp_*.parquet` (sorted by USDOT) and read with DuckDB one carrier at a time.
 
 ## Two models
 

@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import carrier_dashboard
 import oos_core as core
 
 st.set_page_config(page_title="OOS Risk Screener", page_icon="🚚", layout="wide")
@@ -113,7 +114,7 @@ def county_options(state):
 # ------------------------------------------------------------------------------------------ sidebar
 st.sidebar.markdown('<div class="brand">🚚 OOS Risk Screener</div>'
                     '<div class="brand-sub">Roadside inspection risk ranking</div>', unsafe_allow_html=True)
-page = st.sidebar.radio("Page", ["Check one vehicle", "Rank a list", "Model monitoring", "About the model"],
+page = st.sidebar.radio("Page", ["Check one vehicle", "Carrier dashboard", "Rank a list", "Model monitoring", "About the model"],
                         label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.markdown(f"**Data up to {pd.Timestamp(meta['data_end']).strftime('%b %d, %Y')}**  \n"
@@ -231,6 +232,10 @@ if page == "Check one vehicle":
                 if not feat["_county_found"].iloc[0]:
                     st.caption("County not found; the state's records are used.")
             st.caption("Tiers rank inspections against each other; the score is not a probability.")
+
+# ------------------------------------------------------------------------------------------ carrier dashboard
+elif page == "Carrier dashboard":
+    carrier_dashboard.render(globals())
 
 # ------------------------------------------------------------------------------------------ rank a list
 elif page == "Rank a list":
