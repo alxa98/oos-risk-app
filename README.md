@@ -1,13 +1,5 @@
 # OOS Risk Screener
 
-**Live app:** [OOS Screener](https://oos-risk-app-wgxjx7cufm6v7tucxjhngv.streamlit.app/)
-
-A web application that ranks roadside commercial vehicle inspections by their chance of ending with an out-of-service (OOS) order. It was built for the DSCI 5260 Business Analytics Capstone (University of North Texas, Group 1: Aarya Acharya, Anisha Nagothi, Aryan Hemanth, Garima Patel and Sagar Giri).
-
-The app uses the project's final LightGBM model together with carrier and county inspection history built from the FMCSA Vehicle Inspection File (September 2023 onward). It is built with Streamlit and hosted on Streamlit Community Cloud.
-
-> The app is hosted on the free tier, so it may take a minute to start if it has not been used recently.
-
 ## App pages
 
 | Page | What it does |
